@@ -9,6 +9,7 @@
     "pages/create-class/create-class",
     "pages/teacher/stats/stats",
     "pages/teacher/class/class",
+    "pages/teacher/student-profile/student-profile",
     "pages/teacher/homework-assign/homework-assign",
     "pages/teacher/homework-submissions/homework-submissions",
     "pages/teacher/score-publish/score-publish",

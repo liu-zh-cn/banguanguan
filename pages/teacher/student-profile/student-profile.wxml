@@ -1,0 +1,70 @@
+<view class="page sp-page {{themeClass}}">
+  <view class="hero">
+    <view class="sp-head">
+      <view class="sp-avatar">{{student.name[0] || '生'}}</view>
+      <view class="sp-info">
+        <view class="hero-title">{{student.name || '未命名'}}</view>
+        <view class="hero-sub">学号 {{student.no || '未设置'}}{{student.gender ? ' · ' + student.gender : ''}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card card-raised">
+    <view class="section-title">作业完成</view>
+    <view class="sp-stats">
+      <view class="sp-stat">
+        <text class="sp-num">{{homework.done || 0}}/{{homework.total || 0}}</text>
+        <text class="sp-lb">已交</text>
+      </view>
+      <view class="sp-stat">
+        <text class="sp-num {{homework.late ? 'sp-warn' : ''}}">{{homework.late || 0}}</text>
+        <text class="sp-lb">迟交</text>
+      </view>
+      <view class="sp-stat">
+        <text class="sp-num">{{homework.graded || 0}}</text>
+        <text class="sp-lb">已批改</text>
+      </view>
+      <view class="sp-stat">
+        <text class="sp-num">{{homework.avgScore === null || homework.avgScore === undefined ? '—' : homework.avgScore}}</text>
+        <text class="sp-lb">作业均分</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">成绩（{{exams.length}} 场）</view>
+    <view class="sp-exam" wx:for="{{exams}}" wx:key="examId" data-id="{{item.examId}}" bindtap="goExam">
+      <view class="sp-exam-main">
+        <text class="sp-exam-name">{{item.name}}</text>
+        <text class="muted sp-exam-date">{{item.dateText}}</text>
+      </view>
+      <view class="sp-exam-score">
+        <text class="sp-total">{{item.total}}</text>
+        <text class="muted">均 {{item.avg}}</text>
+      </view>
+    </view>
+    <view class="sp-empty muted" wx:if="{{!exams.length}}">还没有已发布的成绩</view>
+  </view>
+
+  <view class="card" wx:if="{{trendReady}}">
+    <view class="section-title">成绩趋势</view>
+    <chart type="line" data="{{trendData}}" />
+  </view>
+
+  <view class="card">
+    <view class="section-title">收到点评（{{reviews.length}}）</view>
+    <view class="sp-review" wx:for="{{reviews}}" wx:key="ts">
+      <view class="sp-review-head">
+        <text class="tag tag-blue">{{item.type}}</text>
+        <text class="muted">{{item.timeText}}</text>
+      </view>
+      <view class="sp-review-body">{{item.content}}</view>
+      <view class="sp-reply" wx:if="{{item.reply}}">学生回复：{{item.reply}}</view>
+    </view>
+    <view class="sp-empty muted" wx:if="{{!reviews.length}}">还没有点评</view>
+  </view>
+
+  <view class="sp-bar">
+    <button class="btn-primary" bindtap="writeReview">给 TA 写点评</button>
+  </view>
+</view>

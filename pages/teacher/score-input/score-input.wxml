@@ -16,11 +16,15 @@
     >{{item}}</view>
   </view>
 
-  <!-- 批量操作：粘贴录入 / 导出整张表 -->
+  <!-- 批量操作：粘贴录入 / 导出整张表 / 生成成绩单图片 -->
   <view class="si-tools">
     <view class="si-tool" bindtap="openBatch">📋 批量粘贴</view>
     <view class="si-tool" bindtap="copyScores">📤 复制成绩表</view>
+    <view class="si-tool" bindtap="generatePoster">🖼 成绩单图片</view>
   </view>
+
+  <!-- 离屏画布：只用来生成图片，不显示在页面上 -->
+  <canvas type="2d" id="poster" class="si-poster" style="width: 750px; height: {{posterH}}px;"></canvas>
 
   <view class="card si-batch" wx:if="{{batchOpen}}">
     <view class="section-title">批量粘贴 · {{subject}}</view>

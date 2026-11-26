@@ -152,6 +152,14 @@ App({
       .then((res) => (res && res.result) || {});
   },
 
+  // 老师查看本班某个学生的档案（成绩 / 作业 / 点评）
+  cloudStudentProfile(openid) {
+    if (!wx.cloud) return Promise.reject(new Error('cloud-not-supported'));
+    return wx.cloud.callFunction({ name: 'studentProfile', data: { openid } }).then(
+      (res) => (res && res.result) || {}
+    );
+  },
+
   // 拉取当前用户的班级上下文（classId / 班级信息 / 学生名单）
   cloudMyClass() {
     if (!wx.cloud) return Promise.reject(new Error('cloud-not-supported'));
