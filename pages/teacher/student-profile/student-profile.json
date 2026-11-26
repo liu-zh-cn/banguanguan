@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "学生档案",
+  "usingComponents": {
+    "chart": "/components/chart/chart"
+  }
+}

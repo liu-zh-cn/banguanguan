@@ -1,0 +1,9 @@
+{
+  "name": "gradeHomework",
+  "version": "1.0.0",
+  "description": "老师给学生的作业提交打分并写评语",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

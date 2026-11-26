@@ -1,0 +1,114 @@
+.sp-page {
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+}
+
+.sp-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+.sp-avatar {
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  border: 2rpx solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  font-size: 44rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-info { flex: 1; }
+
+/* 作业统计 */
+.sp-stats {
+  display: flex;
+  justify-content: space-between;
+}
+.sp-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+  flex: 1;
+}
+.sp-num {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: var(--text);
+}
+.sp-num.sp-warn { color: var(--danger); }
+.sp-lb {
+  font-size: 22rpx;
+  color: var(--text-sub);
+}
+
+/* 成绩列表 */
+.sp-exam {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+.sp-exam:last-child { border-bottom: none; }
+.sp-exam-main { flex: 1; display: flex; flex-direction: column; gap: 4rpx; }
+.sp-exam-name { font-size: 29rpx; font-weight: 600; color: var(--text); }
+.sp-exam-date { font-size: 22rpx; }
+.sp-exam-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+.sp-total {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--primary-deep);
+}
+
+/* 点评 */
+.sp-review {
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+.sp-review:last-child { border-bottom: none; }
+.sp-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+.sp-review-body {
+  font-size: 27rpx;
+  line-height: 1.7;
+  color: var(--text-4);
+  word-break: break-all;
+}
+.sp-reply {
+  margin-top: 12rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 12rpx;
+  background: var(--fill-3);
+  font-size: 25rpx;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.sp-empty {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+}
+
+/* 底部按钮 */
+.sp-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--bar-bg-strong);
+  box-shadow: var(--bar-shadow);
+}

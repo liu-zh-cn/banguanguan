@@ -96,7 +96,7 @@ Page({
       itemList: ['写点评', '移出班级'],
       success: (res) => {
         if (res.tapIndex === 0) {
-          this.onTapStudent(e);
+          this.writeReviewFor(openid, name);
           return;
         }
         wx.showModal({
@@ -162,8 +162,15 @@ Page({
   },
 
   // 点学生：给 TA 写点评（先选类型，再写内容）
+  // 点学生进档案页：成绩趋势、作业完成情况、收到的点评都在那一页
   onTapStudent(e) {
-    const { openid, name } = e.currentTarget.dataset;
+    const { openid } = e.currentTarget.dataset;
+    if (!openid) return;
+    wx.navigateTo({ url: '/pages/teacher/student-profile/student-profile?openid=' + openid });
+  },
+
+  // 写点评：长按菜单里用，逻辑与档案页一致
+  writeReviewFor(openid, name) {
     if (!openid) return;
     const types = ['表扬', '进步', '建议'];
     wx.showActionSheet({

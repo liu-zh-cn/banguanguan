@@ -1,0 +1,9 @@
+{
+  "name": "studentProfile",
+  "version": "1.0.0",
+  "description": "老师查看本班某个学生的档案：成绩、作业提交、点评",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

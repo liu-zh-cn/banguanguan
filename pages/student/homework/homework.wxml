@@ -34,6 +34,10 @@
       <view class="submit-mini" data-id="{{item.id}}" data-title="{{item.title}}" catchtap="openSubmit">{{item.expired ? '补交' : '去提交'}}</view>
     </view>
     <view class="muted done-tip" wx:else>✅ 已提交</view>
+    <view class="hw-graded" wx:if="{{item.myScore !== null || item.myComment}}">
+      <text class="hw-score" wx:if="{{item.myScore !== null}}">{{item.myScore}} 分</text>
+      <text class="hw-comment" wx:if="{{item.myComment}}">{{item.myComment}}</text>
+    </view>
   </view>
 
   <view class="empty" wx:if="{{!list.length}}">该分类下暂无作业 🎉</view>

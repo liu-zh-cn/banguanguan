@@ -101,3 +101,20 @@
 }
 .si-btn--ghost { background: var(--fill); color: var(--text-2); }
 .si-btn--primary { background: var(--primary); color: #fff; }
+
+/* 成绩单画布：只在生成图片时用，不占页面空间。
+   用 opacity:0 而不是 display:none —— 隐藏的 canvas 导不出内容 */
+.si-poster {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 三个并排的工具按钮，字号收一点免得挤 */
+.si-tool {
+  font-size: 24rpx;
+  padding: 20rpx 6rpx;
+}

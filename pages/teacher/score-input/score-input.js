@@ -13,7 +13,8 @@ Page({
     loading: true,
     saving: false,
     batchOpen: false,
-    batchText: ''
+    batchText: '',
+    posterH: 0
   },
 
   onLoad(options) {
@@ -185,6 +186,147 @@ Page({
       lines.push([s.no || '', s.name || ''].concat(cells).join('\t'));
     });
     wx.setClipboardData({ data: lines.join('\n') });
+  },
+
+  // ---------- 成绩单图片：画一张能直接发家长群的图 ----------
+  // 超过 60 人只画前 60 个（画布再大就导不出来了）
+  generatePoster() {
+    const students = this._students || [];
+    if (!students.length) {
+      wx.showToast({ title: '还没有学生', icon: 'none' });
+      return;
+    }
+    const rows = students.slice(0, 60);
+    const W = 750;
+    const PAD = 36;
+    const HEAD = 180;
+    const THEAD = 56;
+    const ROW = 52;
+    const FOOT = 56;
+    const H = HEAD + THEAD + rows.length * ROW + FOOT;
+
+    wx.showLoading({ title: '生成中', mask: true });
+    // 先把画布撑到目标高度，再等一帧让布局生效，否则拿到的是旧尺寸
+    this.setData({ posterH: H }, () => {
+      setTimeout(() => this.drawPoster(W, H, PAD, HEAD, THEAD, ROW, rows), 60);
+    });
+  },
+
+  drawPoster(W, H, PAD, HEAD, THEAD, ROW, rows) {
+    const subjects = this.data.subjects || [];
+    wx.createSelectorQuery()
+      .in(this)
+      .select('#poster')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        const canvas = res && res[0] && res[0].node;
+        if (!canvas) {
+          wx.hideLoading();
+          wx.showToast({ title: '画布初始化失败', icon: 'none' });
+          return;
+        }
+        const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // 顶部渐变条
+        const g = ctx.createLinearGradient(0, 0, W, HEAD);
+        g.addColorStop(0, '#5B7CFF');
+        g.addColorStop(1, '#7E5BFF');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, HEAD);
+
+        const app = getApp();
+        const cls = (app.getProfile('teacher') || {}).className || '';
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 40px sans-serif';
+        ctx.fillText(this.data.examName || '成绩单', PAD, 74);
+        ctx.font = '24px sans-serif';
+        ctx.fillText(
+          (cls ? cls + ' · ' : '') + '满分 ' + (this.data.fullScore || 100) + ' 分 · ' + rows.length + ' 人',
+          PAD,
+          118
+        );
+
+        // 列位置：学号 / 姓名 / 各科 / 总分
+        const colNo = PAD;
+        const colName = PAD + 82;
+        const colSubj = PAD + 230;
+        const colTotal = W - PAD - 80;
+        const subjGap = subjects.length ? (colTotal - colSubj - 40) / subjects.length : 0;
+
+        ctx.fillStyle = '#8A90A2';
+        ctx.font = '22px sans-serif';
+        const headY = HEAD + 34;
+        ctx.fillText('学号', colNo, headY);
+        ctx.fillText('姓名', colName, headY);
+        subjects.forEach((s, i) => ctx.fillText(s, colSubj + i * subjGap, headY));
+        ctx.fillText('总分', colTotal, headY);
+
+        ctx.strokeStyle = '#F2F3F7';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(PAD, HEAD + THEAD - 12);
+        ctx.lineTo(W - PAD, HEAD + THEAD - 12);
+        ctx.stroke();
+
+        rows.forEach((stu, r) => {
+          const baseY = HEAD + THEAD + r * ROW + 34;
+          if (r % 2 === 1) {
+            ctx.fillStyle = '#FAFBFE';
+            ctx.fillRect(PAD - 8, baseY - 30, W - (PAD - 8) * 2, ROW - 4);
+          }
+          const map = (this._scores && this._scores[stu.openid]) || {};
+          let total = 0;
+
+          ctx.fillStyle = '#1F2430';
+          ctx.font = '24px sans-serif';
+          ctx.fillText(stu.no || '', colNo, baseY);
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText(stu.name || '', colName, baseY);
+
+          ctx.font = '24px sans-serif';
+          subjects.forEach((s, i) => {
+            const v = map[s];
+            ctx.fillText(typeof v === 'number' ? String(v) : '—', colSubj + i * subjGap, baseY);
+            if (typeof v === 'number') total += v;
+          });
+
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillStyle = '#3D5AFE';
+          ctx.fillText(String(total), colTotal, baseY);
+        });
+
+        ctx.fillStyle = '#A6ABC0';
+        ctx.font = '20px sans-serif';
+        const d = new Date();
+        const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        ctx.fillText('班管管 · ' + stamp, PAD, H - 24);
+
+        wx.canvasToTempFilePath({
+          canvas,
+          x: 0,
+          y: 0,
+          width: W,
+          height: H,
+          destWidth: W * 2,
+          destHeight: H * 2,
+          success: (out) => {
+            wx.hideLoading();
+            wx.previewImage({ urls: [out.tempFilePath] });
+          },
+          fail: () => {
+            wx.hideLoading();
+            wx.showToast({ title: '导出失败，请重试', icon: 'none' });
+          }
+        });
+      });
   },
 
   save() {
