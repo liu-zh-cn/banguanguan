@@ -31,6 +31,42 @@
         bindtap="previewImage"
       />
     </view>
+
+    <!-- 已批改：分数 + 评语 -->
+    <view class="hs-graded" wx:if="{{item.graded}}">
+      <text class="hs-score">{{item.score === null ? '已批改' : item.score + ' 分'}}</text>
+      <text class="hs-comment" wx:if="{{item.comment}}">{{item.comment}}</text>
+    </view>
+
+    <!-- 批改面板 -->
+    <view class="hs-form" wx:if="{{item.editing}}">
+      <view class="hs-row">
+        <input
+          class="hs-input hs-input--score"
+          type="number"
+          placeholder="0-100"
+          value="{{item.scoreInput}}"
+          data-index="{{index}}"
+          data-field="scoreInput"
+          bindinput="onGradeInput"
+        />
+        <input
+          class="hs-input hs-input--comment"
+          placeholder="评语（选填，200 字内）"
+          value="{{item.commentInput}}"
+          data-index="{{index}}"
+          data-field="commentInput"
+          bindinput="onGradeInput"
+        />
+      </view>
+      <view class="hs-actions">
+        <view class="hs-btn hs-btn--ghost" data-index="{{index}}" bindtap="toggleGrade">取消</view>
+        <view class="hs-btn hs-btn--primary" data-index="{{index}}" bindtap="saveGrade">保存</view>
+      </view>
+    </view>
+    <view class="hs-actions" wx:else>
+      <view class="hs-btn" data-index="{{index}}" bindtap="toggleGrade">{{item.graded ? '重新批改' : '批改'}}</view>
+    </view>
   </view>
 
   <view class="empty" wx:if="{{!loading && !done.length}}">还没有人提交</view>

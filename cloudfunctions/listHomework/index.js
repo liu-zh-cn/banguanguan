@@ -47,7 +47,16 @@ exports.main = async (event) => {
       const s = await db
         .collection('submissions')
         .where({ homeworkId: detailId, status: '已提交' })
-        .field({ studentOpenid: true, late: true, content: true, images: true, ts: true })
+        .field({
+          studentOpenid: true,
+          late: true,
+          content: true,
+          images: true,
+          score: true,
+          comment: true,
+          gradedAt: true,
+          ts: true
+        })
         .skip(skip)
         .limit(PAGE)
         .get();
@@ -73,6 +82,10 @@ exports.main = async (event) => {
         row.content = sub.content || '';
         row.images = Array.isArray(sub.images) ? sub.images.slice(0, 3) : [];
         row.ts = sub.ts || 0;
+        // 批改结果：分数可能为 null（没批或撤销了），评语单独存
+        row.score = typeof sub.score === 'number' ? sub.score : null;
+        row.comment = sub.comment || '';
+        row.graded = !!sub.gradedAt;
         done.push(row);
       } else missing.push(row);
     });
@@ -178,6 +191,9 @@ exports.main = async (event) => {
       myContent: m ? m.content : '',
       // 是否迟交 / 是否已过截止日：学生端据此显示「迟交」「已截止」标签
       myLate: !!(m && m.late),
+      // 老师的批改结果：没批改时 score 为 null，评语为空串
+      myScore: m && typeof m.score === 'number' ? m.score : null,
+      myComment: (m && m.comment) || '',
       expired: !!h.deadline && today > h.deadline
     };
     // openid 不下发给学生（与 myClass 对学生隐藏 ownerOpenid 的约定保持一致）

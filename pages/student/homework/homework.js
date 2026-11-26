@@ -45,6 +45,9 @@ Page({
           deadline: h.deadline || '未设置',
           status: h.myStatus || '待完成',
           late: !!h.myLate,
+          // 老师批改结果：分数为 null 表示还没批
+          myScore: typeof h.myScore === 'number' ? h.myScore : null,
+          myComment: h.myComment || '',
           expired: !!h.expired
         }));
         this.setData({ all: list, truncated: !!r.truncated, dueTip: this.buildDueTip(list) });
