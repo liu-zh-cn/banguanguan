@@ -247,7 +247,7 @@ This mini program is an internal class-management tool (productivity category), 
 
 ## Contact
 
-E-MAIL: liu20250115@outlook.com
+E-MAIL: liu20150115@outlook.com
 
 ## Can you promise me one thing before using it?
 
