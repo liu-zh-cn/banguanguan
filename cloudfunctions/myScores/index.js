@@ -45,9 +45,20 @@ exports.main = async (event) => {
   const wantId = event.examId || '';
   const exam = exams.find((e) => e._id === wantId) || exams[0];
 
+  // 排名只和当前仍在班的学生比较，转班或离班学生的历史成绩不再参与。
+  const roster = await db
+    .collection('users')
+    .where({ classId, role: 'student' })
+    .field({ openid: true })
+    .limit(1000)
+    .get();
+  const memberSet = new Set((roster.data || []).map((s) => s.openid).filter(Boolean));
+
   // 本次考试的全体成绩
   const sc = await db.collection('scores').where({ examId: exam._id }).limit(1000).get();
-  const docs = (sc.data || []).filter((d) => d.scores && typeof d.scores === 'object');
+  const docs = (sc.data || []).filter(
+    (d) => memberSet.has(d.studentOpenid) && d.scores && typeof d.scores === 'object'
+  );
 
   const my = docs.find((d) => d.studentOpenid === OPENID);
   const myScores = (my && my.scores) || {};

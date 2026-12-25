@@ -27,10 +27,35 @@ exports.main = async (event) => {
   if (e.data.classId !== user.classId) return { ok: false, msg: '无权操作' };
   if (e.data.published) return { ok: false, msg: '已发布的考试不能删除，请先撤回发布' };
 
-  const cnt = await db.collection('scores').where({ examId }).count();
-  if ((cnt.total || 0) > 0) return { ok: false, msg: '已有成绩，不能删除' };
+  // 清空某一科后可能留下 scores: {} 的空文档，不能按文档数量判断是否还有成绩。
+  const scoreDocs = [];
+  const PAGE = 1000;
+  for (let skip = 0; skip < 5000; skip += PAGE) {
+    const res = await db
+      .collection('scores')
+      .where({ examId })
+      .field({ scores: true })
+      .skip(skip)
+      .limit(PAGE)
+      .get();
+    (res.data || []).forEach((d) => scoreDocs.push(d));
+    if (!res.data || res.data.length < PAGE) break;
+  }
+  const hasScores = scoreDocs.some((d) =>
+    Object.values(d.scores || {}).some((v) => typeof v === 'number')
+  );
+  if (hasScores) return { ok: false, msg: '已有成绩，不能删除' };
 
-  await db.collection('exams').doc(examId).remove();
+  for (let i = 0; i < scoreDocs.length; i += 50) {
+    await Promise.all(
+      scoreDocs.slice(i, i + 50).map((d) =>
+        db.collection('scores').doc(d._id).remove().catch(() => null)
+      )
+    );
+  }
+
+  const del = await db.collection('exams').doc(examId).remove();
+  if (!del || !del.stats || !del.stats.removed) return { ok: false, msg: '删除失败，请重试' };
   // 看板缓存里可能还留着这场考试，删掉让下次重新计算
   await db.collection('class_stats').doc(user.classId).remove().catch(() => null);
 

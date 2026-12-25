@@ -35,9 +35,25 @@ exports.main = async () => {
   }
 
   let studentCount = 0;
+  const currentStudents = new Set();
   if (classId) {
     const cnt = await db.collection('users').where({ classId, role: 'student' }).count();
     studentCount = cnt.total || 0;
+    // 统计只包含当前仍在班的学生；离班学生的旧成绩不能再计入现在的数据。
+    const PAGE = 100;
+    for (let skip = 0; skip < 1000; skip += PAGE) {
+      const roster = await db
+        .collection('users')
+        .where({ classId, role: 'student' })
+        .field({ openid: true })
+        .skip(skip)
+        .limit(PAGE)
+        .get();
+      (roster.data || []).forEach((s) => {
+        if (s.openid) currentStudents.add(s.openid);
+      });
+      if (!roster.data || roster.data.length < PAGE) break;
+    }
   }
 
   // 没有班级 / 考试 / 成绩时的统一空返回
@@ -81,11 +97,12 @@ exports.main = async () => {
       if (!part.data || part.data.length < 1000) break;
     }
   }
-  if (!docs.length) return empty;
+  const currentDocs = docs.filter((d) => currentStudents.has(d.studentOpenid));
+  if (!currentDocs.length) return empty;
 
   // 按考试分组
   const byExam = {};
-  docs.forEach((d) => {
+  currentDocs.forEach((d) => {
     byExam[d.examId] = byExam[d.examId] || [];
     byExam[d.examId].push(d);
   });

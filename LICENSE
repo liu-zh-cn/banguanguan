@@ -1,16 +1,93 @@
-MIT License
+The Muchen Liu LICENSE
+Version 1.0.0
 
-Copyright (c) 2026 Timmy Liu
+刘睦辰许可证
+第 1.0.0 版
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Copyright (C) 2026 刘睦辰
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+版权所有 (C) 2026 刘睦辰
+
+THIS LICENSE SHALL REMAIN IN FULL FORCE AND EFFECT INDEFINITELY SO LONG AS YOU DO NOT VIOLATE ANY CONDITION OF THIS LICENSE.
+
+只要您不违反本许可证的任何条件，本许可证永久有效。
+
+THIS SOFTWARE IS LICENSED UNDER ANY LATER VERSION OF THE Muchen Liu LICENSE.
+
+本软件适用于该版本后所有的《刘睦辰许可证》版本。
+
+THIS LICENSE HAS THE CHINESE AND ENGLISH VERSIONS. IF THERE ARE ANY DISPUTES, THE CHINESE VERSION SHALL PREVAIL.
+
+本许可证分中文和英文版本，如有关于该许可证的争议，以中文版本为准。
+
+By using, copying, or distributing this software, you are considered to have accepted this license.
+
+使用、复制或分发本软件，即视为您接受本许可证。
+
+“Software” means the source code, documentation and related files of this project.
+“You” means any person exercising the rights granted by this License.
+
+「软件」指本项目的源代码、文档及相关文件。「您」指行使本许可所授予权利的任何人。
+
+This license does not give you the right to use the project's name or logo.
+
+本许可不授予使用本项目名称或标志的权利。
+
+This License shall be governed by the laws of the People's Republic of China.
+
+本许可证的效力、解释及履行，适用中华人民共和国法律。
+
+If any provision is found to be invalid, it does not affect the validity of the other provisions.
+
+任一条款被认定无效的，不影响其余条款的效力。
+
+Hereby, all individuals and companies are granted a free license to use this software, and the permissions you receive are:
+
+特此免费授予所有个人及公司免费使用该软件的许可，您获得的许可有：
+
+(1) You can use this software for commercial purposes.
+
+(1) 您可以将此软件用于商业用途。
+
+(2) You can distribute this software.
+
+(2) 您可以分发本软件。
+
+(3) You can make changes to this software.
+
+(3) 您可以对此软件进行修改。
+
+(4) You can use this software for personal use.
+
+(4) 您可以私人使用此软件。
+
+(5) You can copy this software.
+
+(5) 您可以复制该软件。
+
+Besides the above permissions, you also need to follow these conditions:
+
+除了以上的许可，您还需要遵守以下条件：
+
+(1) Keep the license in your copy.
+
+(1) 在您持有的每份副本中保留本许可证。
+
+(2) When you distribute a modified version, you shall declare the changes you made.
+
+(2) 您分发修改后的版本时，应当声明所做的改动。
+
+(3) When you distribute a modified version, you shall publish its source code on a public code hosting platform such as GitHub or Gitee.
+
+(3) 您分发修改后的版本时，须将源代码公开至 GitHub、Gitee 这类公开代码托管平台。
+
+(4) You shall keep this License unchanged in every copy you distribute.
+
+(4) 您分发的每份副本中，须保留完全相同的本许可证。
+
+Please read the following disclaimer carefully:
+
+请仔细阅读以下免责声明：
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -19,3 +96,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+该软件按“原样”提供，不提供任何形式的保证，
+无论是明示还是暗示，包括但不限于对适销性、特定用途适用性和非侵权性的保证。
+在任何情况下，
+作者或版权持有人均不对因软件或使用软件及其他相关事务而产生的任何索赔、损害或其他责任承担责任。
+
+IF YOU VIOLATE ANY CONDITION OF THIS LICENSE, YOUR RIGHTS UNDER IT TERMINATE AUTOMATICALLY.
+THEY ARE RESTORED IF YOU CURE THE VIOLATION WITHIN 30 DAYS OF DISCOVERING IT.
+RIGHTS GRANTED UNDER THIS LICENSE ARE IRREVOCABLE SO LONG AS ITS CONDITIONS ARE MET.
+
+您违反本许可证的任何条件时，本许可授予您的权利自动终止；
+若您在发现违规后 30 天内改正，权利恢复。
+只要您遵守本许可证的条件，所授予的权利不可撤销。

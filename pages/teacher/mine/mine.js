@@ -53,20 +53,21 @@ Page({
 
   // 本地缓存只用于展示，姓名 / 班级以云端 users 表为准（每个页面生命周期同步一次）
   syncProfile() {
-    if (this._synced) return;
-    this._synced = true;
+    if (this._syncing) return;
+    this._syncing = true;
     app
       .cloudMyClass()
       .then((r) => {
+        this._syncing = false;
         if (!r || !r.user) return;
         const p = app.getProfile('teacher');
         if (r.user.name) p.name = r.user.name;
-        if (r.user.className) p.className = r.user.className;
+        p.className = r.user.className || '';
         app.saveProfile('teacher', p);
         this.setData({ profile: p });
       })
       .catch(() => {
-        this._synced = false; // 同步失败，下次进来再试
+        this._syncing = false;
       });
   },
 

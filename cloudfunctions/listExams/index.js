@@ -47,6 +47,14 @@ exports.main = async () => {
   if (isTeacher && exams.length) {
     const ids = exams.map((e) => e._id);
     const map = {};
+    const totalCounts = {};
+    const roster = await db
+      .collection('users')
+      .where({ classId, role: 'student' })
+      .field({ openid: true })
+      .limit(1000)
+      .get();
+    const memberSet = new Set((roster.data || []).map((s) => s.openid).filter(Boolean));
     // _.in 数组有长度上限，单次 get 也最多 1000 条：
     // 按 10 场考试一批、批内再分页，否则考试一多平均分和成绩条数都会算错
     for (let i = 0; i < ids.length; i += 10) {
@@ -59,6 +67,9 @@ exports.main = async () => {
           .limit(1000)
           .get();
         (s.data || []).forEach((doc) => {
+          const n = Object.values(doc.scores || {}).filter((v) => typeof v === 'number').length;
+          totalCounts[doc.examId] = (totalCounts[doc.examId] || 0) + n;
+          if (!memberSet.has(doc.studentOpenid)) return;
           map[doc.examId] = map[doc.examId] || [];
           map[doc.examId].push(doc);
         });
@@ -79,6 +90,8 @@ exports.main = async () => {
       e.avg = cnt ? Number((sum / cnt).toFixed(1)) : 0;
       // 录了几条分数。前端不能靠 avg 判断"有没有录成绩"：平均分就是 0 分时会被误判
       e.scoreCount = cnt;
+      // 删除保护仍看整场考试是否留有真实成绩（包括已离班学生），避免丢记录。
+      e.hasScores = (totalCounts[e._id] || 0) > 0;
     });
   }
 

@@ -126,7 +126,7 @@ exports.main = async (event) => {
   // ---- 点评：最近 10 条 ----
   const rv = await db
     .collection('reviews')
-    .where({ studentOpenid: target })
+    .where({ studentOpenid: target, classId: user.classId })
     .orderBy('ts', 'desc')
     .limit(MAX_REVIEWS)
     .get();

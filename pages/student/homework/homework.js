@@ -58,7 +58,9 @@ Page({
     app
       .cloudMyClass()
       .then((rr) => {
-        if (rr.class && rr.class.name) this.setData({ className: rr.class.name });
+        this.setData({
+          className: (rr.class && rr.class.name) || (rr.user && rr.user.className) || '未设置班级'
+        });
         if (rr.user && rr.user.name) this.setData({ name: rr.user.name });
       })
       .catch(() => app.showError('班级信息加载失败'));

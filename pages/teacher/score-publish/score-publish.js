@@ -34,7 +34,8 @@ Page({
           avg: x.avg || 0,
           fullScore: x.fullScore || 100,
           // 有没有录成绩看分数条数，不能看平均分（0 分的考试会被误判成没录）
-          count: x.scoreCount || 0
+          count: x.scoreCount || 0,
+          hasScores: !!x.hasScores
         }));
         this.setData({ exams, truncated: !!(r && r.truncated), isOwner: !!(r && r.isOwner) });
         // 满分选择器默认跟随最近一次考试，避免：上次建的是 100 分卷，这次进来静默变回 150

@@ -189,31 +189,65 @@ Page({
   },
 
   // ---------- 成绩单图片：画一张能直接发家长群的图 ----------
-  // 超过 60 人只画前 60 个（画布再大就导不出来了）
+  // 每页最多 60 人；人数更多时生成多页图片，避免漏掉后面的学生。
   generatePoster() {
     const students = this._students || [];
     if (!students.length) {
       wx.showToast({ title: '还没有学生', icon: 'none' });
       return;
     }
-    const rows = students.slice(0, 60);
+    const PAGE_SIZE = 60;
+    const pages = [];
+    for (let i = 0; i < students.length; i += PAGE_SIZE) {
+      pages.push(students.slice(i, i + PAGE_SIZE));
+    }
     const W = 750;
     const PAD = 36;
     const HEAD = 180;
     const THEAD = 56;
     const ROW = 52;
     const FOOT = 56;
-    const H = HEAD + THEAD + rows.length * ROW + FOOT;
+    const files = [];
 
-    wx.showLoading({ title: '生成中', mask: true });
-    // 先把画布撑到目标高度，再等一帧让布局生效，否则拿到的是旧尺寸
-    this.setData({ posterH: H }, () => {
-      setTimeout(() => this.drawPoster(W, H, PAD, HEAD, THEAD, ROW, rows), 60);
-    });
+    wx.showLoading({ title: '生成成绩单', mask: true });
+    const renderPage = (pageIndex) => {
+      if (pageIndex >= pages.length) {
+        wx.hideLoading();
+        wx.previewImage({ urls: files, current: files[0] });
+        return;
+      }
+      const rows = pages[pageIndex];
+      const H = HEAD + THEAD + rows.length * ROW + FOOT;
+      // 画布随页数高度变化，等布局完成后再画。
+      this.setData({ posterH: H }, () => {
+        setTimeout(() => {
+          this.drawPoster(
+            W,
+            H,
+            PAD,
+            HEAD,
+            THEAD,
+            ROW,
+            rows,
+            pageIndex + 1,
+            pages.length,
+            (tempFilePath) => {
+              if (!tempFilePath) return;
+              files.push(tempFilePath);
+              renderPage(pageIndex + 1);
+            }
+          );
+        }, 60);
+      });
+    };
+    renderPage(0);
   },
 
-  drawPoster(W, H, PAD, HEAD, THEAD, ROW, rows) {
+  drawPoster(W, H, PAD, HEAD, THEAD, ROW, rows, pageNo, pageCount, done) {
     const subjects = this.data.subjects || [];
+    const finish = (filePath) => {
+      if (typeof done === 'function') done(filePath || '');
+    };
     wx.createSelectorQuery()
       .in(this)
       .select('#poster')
@@ -223,6 +257,7 @@ Page({
         if (!canvas) {
           wx.hideLoading();
           wx.showToast({ title: '画布初始化失败', icon: 'none' });
+          finish();
           return;
         }
         const dpr = (wx.getWindowInfo && wx.getWindowInfo().pixelRatio) || 2;
@@ -249,7 +284,13 @@ Page({
         ctx.fillText(this.data.examName || '成绩单', PAD, 74);
         ctx.font = '24px sans-serif';
         ctx.fillText(
-          (cls ? cls + ' · ' : '') + '满分 ' + (this.data.fullScore || 100) + ' 分 · ' + rows.length + ' 人',
+          (cls ? cls + ' · ' : '') +
+            '满分 ' +
+            (this.data.fullScore || 100) +
+            ' 分 · 共 ' +
+            this._students.length +
+            ' 人' +
+            (pageCount > 1 ? ' · 第 ' + pageNo + '/' + pageCount + ' 页' : ''),
           PAD,
           118
         );
@@ -307,7 +348,11 @@ Page({
         ctx.font = '20px sans-serif';
         const d = new Date();
         const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        ctx.fillText('班管管 · ' + stamp, PAD, H - 24);
+        ctx.fillText(
+          '班管管 · ' + stamp + (pageCount > 1 ? ' · 第 ' + pageNo + '/' + pageCount + ' 页' : ''),
+          PAD,
+          H - 24
+        );
 
         wx.canvasToTempFilePath({
           canvas,
@@ -318,12 +363,12 @@ Page({
           destWidth: W * 2,
           destHeight: H * 2,
           success: (out) => {
-            wx.hideLoading();
-            wx.previewImage({ urls: [out.tempFilePath] });
+            finish(out.tempFilePath);
           },
           fail: () => {
             wx.hideLoading();
             wx.showToast({ title: '导出失败，请重试', icon: 'none' });
+            finish();
           }
         });
       });

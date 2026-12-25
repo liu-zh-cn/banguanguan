@@ -37,7 +37,7 @@ Page({
       .then((r) => {
         if (seq !== this._seq) return; // 过期响应，丢弃
         this.setData({
-          className: (r.class && r.class.name) || this.data.className,
+          className: (r.class && r.class.name) || '未设置班级',
           expectedCount: Number(r.class && r.class.expectedCount) || 0,
           isOwner: !!r.isOwner,
           teachers: r.teachers || [],

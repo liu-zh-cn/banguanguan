@@ -22,7 +22,7 @@ exports.main = async (event) => {
 
   const s = await db
     .collection('users')
-    .where({ openid: studentOpenid, classId: user.classId })
+    .where({ openid: studentOpenid, classId: user.classId, role: 'student' })
     .limit(1)
     .get();
   if (!s.data.length) return { ok: false, msg: '该学生不在你的班级' };

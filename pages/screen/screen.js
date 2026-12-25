@@ -221,6 +221,8 @@ Page({
 
   // 停止并释放当前音频：切班 / 解绑 / 退出页面后不能继续播上一个班的内容
   stopAudio() {
+    // 已发出的 tts 请求可能还在路上，递增序号后这些旧请求不会再播放。
+    this._audioSeq = (this._audioSeq || 0) + 1;
     if (this._audio) {
       this._audio.destroy();
       this._audio = null;
@@ -231,11 +233,12 @@ Page({
   // 调 tts 云函数拿到音频并播放
   speak(text) {
     if (this._unloaded || !text) return;
+    const seq = (this._audioSeq = (this._audioSeq || 0) + 1);
     this.setData({ speaking: true });
     wx.cloud
       .callFunction({ name: 'tts', data: { text } })
       .then((res) => {
-        if (this._unloaded) return; // 页面已退出，丢弃结果
+        if (this._unloaded || seq !== this._audioSeq) return; // 已退出或切班，丢弃旧结果
         const r = (res && res.result) || {};
         if (!r.ok || !r.fileID) {
           this.setData({ speaking: false });
@@ -245,13 +248,17 @@ Page({
         const audio = wx.createInnerAudioContext();
         audio.src = r.fileID;
         audio.autoplay = true;
-        audio.onEnded(() => this.setData({ speaking: false }));
-        audio.onError(() => this.setData({ speaking: false }));
+        audio.onEnded(() => {
+          if (seq === this._audioSeq) this.setData({ speaking: false });
+        });
+        audio.onError(() => {
+          if (seq === this._audioSeq) this.setData({ speaking: false });
+        });
         audio.play();
         this._audio = audio;
       })
       .catch(() => {
-        if (!this._unloaded) this.setData({ speaking: false });
+        if (!this._unloaded && seq === this._audioSeq) this.setData({ speaking: false });
       });
   },
 

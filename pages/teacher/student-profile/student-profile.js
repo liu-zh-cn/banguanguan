@@ -1,6 +1,6 @@
 const app = getApp();
-const { applyTheme } = require('../../utils/theme');
-const { fmtTime } = require('../../utils/format');
+const { applyTheme } = require('../../../utils/theme');
+const { fmtTime } = require('../../../utils/format');
 
 const REVIEW_TYPES = ['表扬', '进步', '建议'];
 
